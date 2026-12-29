@@ -9,6 +9,13 @@ import type {
   ReviewerStats,
   Role,
   Session,
+  PublicProduct,
+  Checkout,
+  Withdrawal,
+  AdminStats,
+  AdminUser,
+  AdminProduct,
+  AdminPayment,
 } from "./types";
 
 export const api = {
@@ -25,6 +32,47 @@ export const api = {
       body: { name, email, password, role },
       anonymous: true,
     }),
+
+  supabaseLogin: (accessToken: string, role?: Role) =>
+    request<Session>("/api/v1/auth/supabase", {
+      method: "POST",
+      body: { accessToken, role },
+      anonymous: true,
+    }),
+
+  // ----- public home page -----
+  publicProducts: () =>
+    request<PublicProduct[]>("/api/v1/public/products", { anonymous: true }),
+  publicStats: () =>
+    request<{ members: number; products: number; reviews: number }>("/api/v1/public/stats", {
+      anonymous: true,
+    }),
+
+  // ----- payments -----
+  paymentMode: () => request<{ mode: "razorpay" | "test" | "off" }>("/payments/mode"),
+  createOrder: (id: number) => request<Checkout>(`/payments/order/${id}`, { method: "POST" }),
+  verifyPayment: (orderId: string, paymentId: string, signature: string) =>
+    request<Project>("/payments/verify", {
+      method: "POST",
+      body: { orderId, paymentId, signature },
+    }),
+
+  // ----- super admin -----
+  adminStats: () => request<AdminStats>("/admin/stats"),
+  adminUsers: () => request<AdminUser[]>("/admin/users"),
+  blockUser: (id: number, value: boolean) =>
+    request<AdminUser>(`/admin/users/${id}/blocked?value=${value}`, { method: "POST" }),
+  adminProducts: () => request<AdminProduct[]>("/admin/products"),
+  hideProduct: (id: number, value: boolean) =>
+    request<AdminProduct>(`/admin/products/${id}/hidden?value=${value}`, { method: "POST" }),
+  adminPendingReviews: () => request<Feedback[]>("/admin/feedbacks/pending"),
+  adminDecideReview: (id: number, decision: "approve" | "reject") =>
+    request<string>(`/admin/feedbacks/${id}/${decision}`, { method: "POST" }),
+  adminPayments: () => request<AdminPayment[]>("/admin/payments"),
+  adminWithdrawals: () => request<Withdrawal[]>("/admin/withdrawals"),
+  resolveWithdrawal: (id: number, action: "paid" | "reject") =>
+    request<Withdrawal>(`/admin/withdrawals/${id}/${action}`, { method: "POST" }),
+  myWithdrawals: () => request<Withdrawal[]>("/wallet/withdrawals"),
 
   // ----- projects -----
   availableProjects: () => request<Project[]>("/projects"),
@@ -64,10 +112,10 @@ export const api = {
 
   // ----- money, stats, notifications -----
   wallet: () => request<{ balance: number }>("/wallet"),
-  withdraw: (amount: number) =>
+  withdraw: (amount: number, upiId: string) =>
     request<{ balance: number }>("/wallet/withdraw", {
       method: "POST",
-      body: { amount },
+      body: { amount, upiId },
     }),
   developerStats: () => request<DeveloperStats>("/api/v1/dashboard/developer"),
   reviewerStats: () => request<ReviewerStats>("/api/v1/dashboard/reviewer"),

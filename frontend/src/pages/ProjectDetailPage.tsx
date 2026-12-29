@@ -9,6 +9,7 @@ import { useToast } from "../components/Toast";
 import { EmptyState, ErrorState, Meter, PageHeader, Spinner } from "../components/ui";
 import { useAsync } from "../hooks/useAsync";
 import { formatMoney, safeHttpsUrl } from "../lib/format";
+import { fundProject } from "../lib/razorpay";
 
 export default function ProjectDetailPage() {
   const { id } = useParams();
@@ -28,8 +29,8 @@ export default function ProjectDetailPage() {
   return (
     <>
       <p className="crumb">
-        <Link to={session.role === "DEVELOPER" ? "/projects" : "/browse"}>
-          ← {session.role === "DEVELOPER" ? "My projects" : "Browse projects"}
+        <Link to={{ DEVELOPER: "/projects", REVIEWER: "/browse", ADMIN: "/admin/products" }[session.role]}>
+          ← {{ DEVELOPER: "My products", REVIEWER: "Browse products", ADMIN: "Products" }[session.role]}
         </Link>
       </p>
       <PageHeader
@@ -45,6 +46,9 @@ export default function ProjectDetailPage() {
       />
 
       <section className="card detail">
+        {data.imageData && (
+          <img src={data.imageData} alt="" className="mb-4 max-h-80 w-full rounded-xl object-cover" />
+        )}
         <p className="pre">{data.description}</p>
         <dl className="facts">
           <div>
@@ -67,7 +71,7 @@ export default function ProjectDetailPage() {
         {data.funded && <Meter value={data.escrowRemaining} max={data.escrowTotal} />}
       </section>
 
-      {session.role === "DEVELOPER" ? (
+      {session.role === "ADMIN" ? null : session.role === "DEVELOPER" ? (
         <OwnerView project={data} onProject={setData} />
       ) : (
         <ReviewerView project={data} onProject={setData} />
@@ -86,13 +90,15 @@ function OwnerView({
   onProject: (p: Project) => void;
 }) {
   const toast = useToast();
+  const session = useSession();
   const [funding, setFunding] = useState(false);
   const feedback = useAsync(() => api.projectFeedback(project.id), [project.id]);
 
   async function fund() {
     setFunding(true);
     try {
-      const updated = await api.fundProject(project.id);
+      const updated = await fundProject(project.id, session);
+      if (!updated) return;
       onProject(updated);
       toast.success(`${formatMoney(updated.escrowTotal)} is now held in escrow.`);
     } catch (e) {
@@ -119,7 +125,7 @@ function OwnerView({
             </p>
           </div>
           <button className="btn btn-primary" disabled={funding} onClick={fund}>
-            {funding ? "Funding…" : "Fund escrow"}
+            {funding ? "Opening payment…" : "Pay with Razorpay"}
           </button>
         </div>
       )}

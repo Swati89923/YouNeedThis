@@ -23,6 +23,9 @@ export default function ProjectCard({
 
   return (
     <article className="card project">
+      {project.imageData && (
+        <img src={project.imageData} alt="" className="aspect-[3/2] w-full rounded-xl object-cover" />
+      )}
       <div className="project-top">
         <h3>
           <Link to={`/projects/${project.id}`}>{project.projectName}</Link>
@@ -31,6 +34,7 @@ export default function ProjectCard({
       </div>
       <p className="clamp">{project.description}</p>
       <div className="chips">
+        {project.category && <span className="chip">{project.category}</span>}
         {host && <span className="chip">{host}</span>}
         <span className="chip">
           {project.reviewersNeeded} slot{project.reviewersNeeded === 1 ? "" : "s"} open
