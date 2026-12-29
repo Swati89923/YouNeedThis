@@ -144,6 +144,15 @@ npm install
 npm run dev
 ```
 
+To try Razorpay locally, put your test keys in `backend/.env` (it is git-ignored) and start the API from `backend/`:
+
+```properties
+RAZORPAY_KEY_ID=rzp_test_...
+RAZORPAY_KEY_SECRET=...
+```
+
+`/payments/mode` then answers `razorpay` and checkout opens Razorpay's test window. Without the file nothing changes: the app reads real environment variables as before, so hosted deploys are unaffected.
+
 Demo logins (dev profile only, recreated on every start):
 
 | Role | Email | Password |
