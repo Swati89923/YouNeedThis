@@ -107,6 +107,7 @@ public class DemoDataSeeder implements CommandLineRunner {
         r.setProjectLink(link);
         r.setReviewersNeeded(slots);
         r.setPayPerReview(pay);
+        r.setCategory(link.contains("play.google") ? "Mobile app" : "Website");
         return r;
     }
 }

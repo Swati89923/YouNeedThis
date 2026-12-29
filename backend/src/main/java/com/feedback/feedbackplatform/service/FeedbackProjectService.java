@@ -58,7 +58,19 @@ public class FeedbackProjectService {
             throw ApiException.badRequest("Project link must start with https://");
         }
 
+        String image = request.getImageData();
+        if (image != null && !image.isBlank()
+                && (image.length() > 500_000
+                || !image.matches("data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+"))) {
+            throw ApiException.badRequest("Upload a JPG, PNG or WebP picture under 350 KB");
+        }
+        if (request.getCategory() != null && request.getCategory().length() > 40) {
+            throw ApiException.badRequest("Category is too long");
+        }
+
         FeedbackProject project = new FeedbackProject();
+        project.setCategory(request.getCategory());
+        project.setImageData(image == null || image.isBlank() ? null : image);
         project.setProjectName(request.getProjectName());
         project.setDescription(request.getDescription());
         project.setProjectLink(request.getProjectLink());
@@ -80,6 +92,10 @@ public class FeedbackProjectService {
 
         FeedbackProject project = repository.findById(projectId)
                 .orElseThrow(() -> ApiException.notFound("Project not found"));
+
+        if (project.isHidden()) {
+            throw ApiException.conflict("This product is not open for reviews");
+        }
 
         if (escrowRepository.findByProjectId(projectId).isEmpty()) {
             throw ApiException.conflict(

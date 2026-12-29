@@ -1,6 +1,6 @@
 package com.feedback.feedbackplatform.controller;
 
-import com.feedback.feedbackplatform.model.Feedback;
+import com.feedback.feedbackplatform.dto.FeedbackDto;
 import com.feedback.feedbackplatform.model.FeedbackStatus;
 import com.feedback.feedbackplatform.service.FeedbackService;
 import com.feedback.feedbackplatform.service.UserService;
@@ -28,8 +28,9 @@ public class AdminFeedbackController {
 
     // 📌 ADMIN: get all pending feedbacks
     @GetMapping("/pending")
-    public List<Feedback> getPendingFeedbacks() {
-        return feedbackService.getFeedbacksByStatus(FeedbackStatus.PENDING);
+    public List<FeedbackDto> getPendingFeedbacks() {
+        return feedbackService.getFeedbacksByStatus(FeedbackStatus.PENDING)
+                .stream().map(FeedbackDto::from).toList();
     }
 
     // ✅ ADMIN: approve feedback

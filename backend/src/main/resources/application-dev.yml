@@ -21,3 +21,9 @@ app:
   cors:
     allowed-origins: http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000
   seed-demo-data: true
+  # dev only: fund projects without money while no Razorpay test keys are set
+  payments:
+    simulate: true
+  admin:
+    email: ${ADMIN_EMAIL:admin@demo.dev}
+    password: ${ADMIN_PASSWORD:Demo@1234}

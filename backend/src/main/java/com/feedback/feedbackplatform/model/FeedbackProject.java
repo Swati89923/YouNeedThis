@@ -21,6 +21,38 @@ public class FeedbackProject {
 
     private int payPerReview;
 
+    private String category;
+
+    /** Small picture as a data URL, resized by the browser before upload. */
+    @Column(columnDefinition = "text")
+    private String imageData;
+
+    private Boolean hidden;
+
+    public String getCategory() {
+        return category;
+    }
+
+    public void setCategory(String category) {
+        this.category = category;
+    }
+
+    public String getImageData() {
+        return imageData;
+    }
+
+    public void setImageData(String imageData) {
+        this.imageData = imageData;
+    }
+
+    public boolean isHidden() {
+        return Boolean.TRUE.equals(hidden);
+    }
+
+    public void setHidden(boolean hidden) {
+        this.hidden = hidden;
+    }
+
     private LocalDateTime createdAt = LocalDateTime.now();
 
     public LocalDateTime getCreatedAt() {

@@ -22,6 +22,9 @@ public record ProjectDto(
         boolean assignedToMe,
         boolean feedbackSubmittedByMe,
         int feedbackCount,
-        int pendingFeedbackCount
+        int pendingFeedbackCount,
+        String category,
+        String imageData,
+        boolean hidden
 ) {
 }
