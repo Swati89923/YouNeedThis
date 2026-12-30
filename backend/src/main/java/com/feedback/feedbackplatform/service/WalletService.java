@@ -26,6 +26,11 @@ public class WalletService {
                 });
     }
 
+    /** Balance without creating the wallet, so read-only transactions can call it. */
+    public int getBalance(User user) {
+        return walletRepository.findByUserId(user.getId()).map(Wallet::getBalance).orElse(0);
+    }
+
     // 💰 credit money to wallet
     public Wallet credit(User user, int amount) {
 

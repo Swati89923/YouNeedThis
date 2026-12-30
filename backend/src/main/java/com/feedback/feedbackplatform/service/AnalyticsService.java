@@ -97,7 +97,7 @@ public class AnalyticsService {
                 Math.max(active, 0),
                 reviewer.getReviewerScore(),
                 earnings,
-                walletService.getOrCreateWallet(reviewer).getBalance()
+                walletService.getBalance(reviewer)
         );
     }
 }
