@@ -42,6 +42,11 @@ export async function fundProject(
   const order = await api.createOrder(projectId);
 
   return new Promise((resolve, reject) => {
+    // Checkout stays open after a failed attempt so the person can retry, so a failure
+    // only counts once they close the window without paying.
+    let failure: string | undefined;
+    let paid = false;
+
     const checkout = new (ctor()!)({
       key: order.keyId,
       order_id: order.orderId,
@@ -52,15 +57,23 @@ export async function fundProject(
       prefill,
       theme: { color: "#b04ab5" },
       // the server re-checks the signature before the project counts as funded
-      handler: (r: CheckoutResult) =>
+      handler: (r: CheckoutResult) => {
+        paid = true;
         api
           .verifyPayment(r.razorpay_order_id, r.razorpay_payment_id, r.razorpay_signature)
-          .then(resolve, reject),
-      modal: { ondismiss: () => resolve(null) },
+          .then(resolve, reject);
+      },
+      modal: {
+        ondismiss: () => {
+          if (paid) return;
+          if (failure) reject(new Error(failure));
+          else resolve(null);
+        },
+      },
     });
-    checkout.on("payment.failed", (r) =>
-      reject(new Error(r.error?.description ?? "Payment failed. Please try again.")),
-    );
+    checkout.on("payment.failed", (r) => {
+      failure = r.error?.description ?? "Payment failed. Please try again.";
+    });
     checkout.open();
   });
 }
