@@ -82,6 +82,18 @@ class PlatformFeaturesTest {
         assertTrue(wallets.findByUserId(id).isEmpty());
     }
 
+    // Without an offset a browser reads server time as its own, so "just now" shows as hours ago.
+    @Test
+    void timestampsCarryAnOffset() throws Exception {
+        String owner = register("DEVELOPER").token();
+
+        String createdAt = send(post("/projects"), owner, "{\"projectName\":\"Time " + UUID.randomUUID()
+                + "\",\"description\":\"d\",\"reviewersNeeded\":1,\"payPerReview\":100}", 201)
+                .get("createdAt").asText();
+
+        java.time.OffsetDateTime.parse(createdAt);
+    }
+
     @Test
     void onlyTheSuperAdminOpensAdminScreens() throws Exception {
         send(get("/admin/stats"), register("DEVELOPER").token(), null, 403);
