@@ -5,6 +5,7 @@ import { errorMessage } from "../api/client";
 import { useToast } from "../components/Toast";
 import { PageHeader } from "../components/ui";
 import { formatMoney } from "../lib/format";
+import { toSmallJpeg } from "../lib/image";
 
 interface Errors {
   projectName?: string;
@@ -22,6 +23,9 @@ export default function NewProjectPage() {
   const [projectLink, setLink] = useState("");
   const [reviewers, setReviewers] = useState("3");
   const [pay, setPay] = useState("100");
+  const [category, setCategory] = useState("Website");
+  const [imageData, setImage] = useState("");
+  const [imageError, setImageError] = useState<string | null>(null);
   const [errors, setErrors] = useState<Errors>({});
   const [serverError, setServerError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -57,6 +61,8 @@ export default function NewProjectPage() {
         projectLink: projectLink.trim(),
         reviewersNeeded: Number(reviewers),
         payPerReview: Number(pay),
+        category,
+        imageData: imageData || undefined,
       });
       toast.success("Project created. Fund it to open it to reviewers.");
       navigate(`/projects/${project.id}`, { replace: true });
@@ -69,7 +75,7 @@ export default function NewProjectPage() {
   return (
     <>
       <PageHeader
-        title="New project"
+        title="Upload a product"
         subtitle="Tell reviewers what to test and what you will pay."
       />
 
@@ -85,6 +91,35 @@ export default function NewProjectPage() {
           />
           {errors.projectName && <small className="field-error">{errors.projectName}</small>}
         </div>
+
+        <div className="two-col">
+          <div className="field">
+            <label htmlFor="p-category">Category</label>
+            <select id="p-category" value={category} onChange={(e) => setCategory(e.target.value)}>
+              {["Website", "Mobile app", "Design", "Other"].map((c) => (
+                <option key={c}>{c}</option>
+              ))}
+            </select>
+          </div>
+          <div className="field">
+            <label htmlFor="p-image">Product picture (optional)</label>
+            <input
+              id="p-image"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                setImageError(null);
+                if (!file) return setImage("");
+                toSmallJpeg(file).then(setImage, (err) => setImageError(errorMessage(err)));
+              }}
+            />
+            {imageError && <small className="field-error">{imageError}</small>}
+          </div>
+        </div>
+        {imageData && (
+          <img src={imageData} alt="Preview of your product" className="mb-4 max-h-56 rounded-xl object-contain" />
+        )}
 
         <div className="field">
           <label htmlFor="p-desc">What should reviewers look at?</label>
@@ -155,7 +190,7 @@ export default function NewProjectPage() {
             Cancel
           </Link>
           <button className="btn btn-primary" disabled={busy}>
-            {busy ? "Creating…" : "Create project"}
+            {busy ? "Creating…" : "Upload product"}
           </button>
         </div>
       </form>

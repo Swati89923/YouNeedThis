@@ -25,6 +25,9 @@ export interface Project {
   feedbackSubmittedByMe: boolean;
   feedbackCount: number;
   pendingFeedbackCount: number;
+  category: string | null;
+  imageData: string | null;
+  hidden: boolean;
 }
 
 export interface Feedback {
@@ -75,7 +78,77 @@ export interface ReviewerStats {
   walletBalance: number;
 }
 
+export interface PublicProduct {
+  id: number;
+  name: string;
+  description: string;
+  category: string | null;
+  imageData: string | null;
+  payPerReview: number;
+  slotsLeft: number;
+}
+
+export interface Checkout {
+  keyId: string;
+  orderId: string;
+  amountPaise: number;
+  projectName: string;
+}
+
+export interface Withdrawal {
+  id: number;
+  userName: string;
+  userEmail: string;
+  amount: number;
+  upiId: string | null;
+  status: "REQUESTED" | "PAID" | "REJECTED";
+  createdAt: string | null;
+}
+
+export interface AdminStats {
+  owners: number;
+  reviewers: number;
+  products: number;
+  pendingReviews: number;
+  fundedAmount: number;
+  paidToReviewers: number;
+  heldInEscrow: number;
+  withdrawalsWaiting: number;
+}
+
+export interface AdminUser {
+  id: number;
+  name: string;
+  email: string;
+  role: Role;
+  blocked: boolean;
+  score: number;
+}
+
+export interface AdminProduct {
+  id: number;
+  name: string;
+  owner: string;
+  payPerReview: number;
+  slotsLeft: number;
+  funded: boolean;
+  hidden: boolean;
+}
+
+export interface AdminPayment {
+  id: number;
+  product: string;
+  owner: string;
+  amount: number;
+  status: "CREATED" | "PAID" | "REFUND_DUE";
+  orderId: string;
+  paymentId: string | null;
+  createdAt: string | null;
+}
+
 export interface NewProject {
+  category?: string;
+  imageData?: string;
   projectName: string;
   description: string;
   projectLink: string;

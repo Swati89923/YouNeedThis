@@ -22,6 +22,8 @@ public interface FeedbackRepository extends JpaRepository<Feedback, Long> {
 
     List<Feedback> findByProjectCreatedByIdOrderByIdDesc(Long developerId);
 
+    long countByStatus(FeedbackStatus status);
+
     long countByProjectId(Long projectId);
 
     long countByProjectIdAndStatus(Long projectId, FeedbackStatus status);

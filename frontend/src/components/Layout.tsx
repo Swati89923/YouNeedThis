@@ -3,6 +3,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth, useSession } from "../auth/AuthContext";
 import { api } from "../api/endpoints";
 import { useTheme } from "../lib/theme";
+import Logo from "./site/Logo";
 import { Avatar } from "./ui";
 
 interface NavItem {
@@ -42,18 +43,29 @@ function Icon({ name }: { name: string }) {
 }
 
 const DEVELOPER_NAV: NavItem[] = [
-  { to: "/", label: "Dashboard", icon: "home", end: true },
-  { to: "/projects", label: "My projects", icon: "folder" },
+  { to: "/dashboard", label: "Dashboard", icon: "home", end: true },
+  { to: "/projects", label: "My products", icon: "folder" },
   { to: "/inbox", label: "Feedback inbox", icon: "inbox" },
 ];
 
 const REVIEWER_NAV: NavItem[] = [
-  { to: "/", label: "Dashboard", icon: "home", end: true },
-  { to: "/browse", label: "Browse projects", icon: "search" },
+  { to: "/dashboard", label: "Dashboard", icon: "home", end: true },
+  { to: "/browse", label: "Browse products", icon: "search" },
   { to: "/work", label: "My work", icon: "briefcase" },
   { to: "/my-feedback", label: "My feedback", icon: "chat" },
   { to: "/wallet", label: "Wallet", icon: "wallet" },
 ];
+
+const ADMIN_NAV: NavItem[] = [
+  { to: "/dashboard", label: "Overview", icon: "home", end: true },
+  { to: "/admin/users", label: "Users", icon: "search" },
+  { to: "/admin/products", label: "Products", icon: "folder" },
+  { to: "/admin/reviews", label: "Reviews", icon: "chat" },
+  { to: "/admin/payments", label: "Payments", icon: "briefcase" },
+  { to: "/admin/withdrawals", label: "Payouts", icon: "wallet" },
+];
+
+const ROLE_NAME = { DEVELOPER: "Product owner", REVIEWER: "Reviewer", ADMIN: "Super admin" };
 
 export default function Layout() {
   const session = useSession();
@@ -64,7 +76,7 @@ export default function Layout() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [unread, setUnread] = useState(0);
 
-  const nav = session.role === "DEVELOPER" ? DEVELOPER_NAV : REVIEWER_NAV;
+  const nav = { DEVELOPER: DEVELOPER_NAV, REVIEWER: REVIEWER_NAV, ADMIN: ADMIN_NAV }[session.role];
 
   // close the mobile menu after navigating
   useEffect(() => setMenuOpen(false), [location.pathname]);
@@ -93,16 +105,7 @@ export default function Layout() {
 
       <aside className={menuOpen ? "sidebar open" : "sidebar"}>
         <div className="brand">
-          <span className="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 64 64" width="28" height="28">
-              <rect width="64" height="64" rx="16" fill="currentColor" />
-              <path
-                d="M18 22a6 6 0 0 1 6-6h16a6 6 0 0 1 6 6v12a6 6 0 0 1-6 6H31l-9 8v-8h-4z"
-                fill="#fff"
-              />
-            </svg>
-          </span>
-          <span className="brand-name">Feedback Exchange</span>
+          <Logo />
         </div>
 
         <nav aria-label="Main">
@@ -127,7 +130,7 @@ export default function Layout() {
             <div className="me-text">
               <strong>{session.name}</strong>
               <span className="muted">
-                {session.role === "DEVELOPER" ? "Developer" : "Reviewer"}
+                {ROLE_NAME[session.role]}
               </span>
             </div>
           </div>
@@ -155,7 +158,7 @@ export default function Layout() {
               <path d="M4 7h16M4 12h16M4 17h16" />
             </svg>
           </button>
-          <span className="topbar-title">Feedback Exchange</span>
+          <span className="topbar-title">YouNeedThis</span>
           <div className="topbar-actions">
             <button
               className="icon-btn"

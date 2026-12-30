@@ -64,13 +64,17 @@ public class ProjectQueryService {
                         .existsByReviewerIdAndProjectId(viewer.getId(), p.getId()),
                 owner ? (int) feedbackRepository.countByProjectId(p.getId()) : 0,
                 owner ? (int) feedbackRepository
-                        .countByProjectIdAndStatus(p.getId(), FeedbackStatus.PENDING) : 0
+                        .countByProjectIdAndStatus(p.getId(), FeedbackStatus.PENDING) : 0,
+                p.getCategory(),
+                p.getImageData(),
+                p.isHidden()
         );
     }
 
     /** Funded projects that still have open slots: what a reviewer can browse. */
     public List<ProjectDto> available(User viewer) {
         return projectRepository.findByReviewersNeededGreaterThanOrderByIdDesc(0).stream()
+                .filter(p -> !p.isHidden())
                 .filter(p -> escrowRepository.findByProjectId(p.getId()).isPresent())
                 .map(p -> toDto(p, viewer))
                 .toList();

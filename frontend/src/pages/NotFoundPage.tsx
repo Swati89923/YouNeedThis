@@ -6,7 +6,7 @@ export default function NotFoundPage() {
     <EmptyState
       title="Page not found"
       action={
-        <Link className="btn btn-primary" to="/">
+        <Link className="btn btn-primary" to="/dashboard">
           Back to dashboard
         </Link>
       }

@@ -30,11 +30,11 @@ export default function MyProjectsPage() {
   return (
     <>
       <PageHeader
-        title="My projects"
+        title="My products"
         subtitle="Fund a project to open it to reviewers."
         actions={
           <Link className="btn btn-primary" to="/projects/new">
-            New project
+            Upload product
           </Link>
         }
       />
@@ -55,7 +55,7 @@ export default function MyProjectsPage() {
         </EmptyState>
       )}
 
-      <div className="grid">
+      <div className="cards">
         {data?.map((p) => (
           <ProjectCard
             key={p.id}

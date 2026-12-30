@@ -28,7 +28,7 @@ export default function BrowsePage() {
   return (
     <>
       <PageHeader
-        title="Browse projects"
+        title="Browse products"
         subtitle="Funded projects that still need reviewers."
       />
 
@@ -64,7 +64,7 @@ export default function BrowsePage() {
         </EmptyState>
       )}
 
-      <div className="grid">
+      <div className="cards">
         {shown.map((p) => (
           <ProjectCard
             key={p.id}

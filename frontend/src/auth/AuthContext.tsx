@@ -27,6 +27,8 @@ interface AuthValue {
     password: string,
     role: Role,
   ) => Promise<void>;
+  /** Swap a Supabase token for our session. */
+  supabaseLogin: (accessToken: string, role?: Role) => Promise<void>;
   logout: () => void;
 }
 
@@ -50,8 +52,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => setUnauthorizedHandler(null);
   }, []);
 
-  const login = useCallback(async (email: string, password: string) => {
-    const result = await api.login(email.trim(), password);
+  const start = useCallback((result: Session) => {
     const next: Session = {
       token: result.token,
       email: result.email,
@@ -63,6 +64,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSession(next);
   }, []);
 
+  const login = useCallback(
+    async (email: string, password: string) => {
+      start(await api.login(email.trim(), password));
+    },
+    [start],
+  );
+
+  const supabaseLogin = useCallback(
+    async (accessToken: string, role?: Role) => {
+      start(await api.supabaseLogin(accessToken, role));
+    },
+    [start],
+  );
+
   const register = useCallback(
     async (name: string, email: string, password: string, role: Role) => {
       await api.register(name.trim(), email.trim(), password, role);
@@ -72,8 +87,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo(
-    () => ({ session, expired, login, register, logout }),
-    [session, expired, login, register, logout],
+    () => ({ session, expired, login, register, supabaseLogin, logout }),
+    [session, expired, login, register, supabaseLogin, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

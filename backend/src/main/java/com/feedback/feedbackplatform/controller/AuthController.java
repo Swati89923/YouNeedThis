@@ -1,5 +1,7 @@
 package com.feedback.feedbackplatform.controller;
 
+import com.feedback.feedbackplatform.dto.SupabaseLoginRequest;
+import com.feedback.feedbackplatform.service.SupabaseAuthService;
 import com.feedback.feedbackplatform.dto.RegisterRequest;
 import com.feedback.feedbackplatform.dto.LoginRequest;
 import com.feedback.feedbackplatform.dto.LoginResponse;
@@ -18,7 +20,10 @@ public class AuthController {
     private final UserService userService;
     private final JwtUtil jwtUtil;
 
-    public AuthController(UserService userService, JwtUtil jwtUtil) {
+    private final SupabaseAuthService supabaseAuth;
+
+    public AuthController(UserService userService, JwtUtil jwtUtil, SupabaseAuthService supabaseAuth) {
+        this.supabaseAuth = supabaseAuth;
         this.userService = userService;
         this.jwtUtil = jwtUtil;
     }
@@ -38,6 +43,15 @@ public class AuthController {
                 new UserProfileResponse(
                         user.getId(), user.getName(), user.getEmail(),
                         user.getRole(), null, user.getAvatarUrl()));
+    }
+
+    /** Exchange a Supabase access token (Google or email sign-in) for our token. */
+    @PostMapping("/supabase")
+    public LoginResponse supabase(@RequestBody SupabaseLoginRequest request) {
+        User user = supabaseAuth.signIn(request.accessToken(), request.role());
+        return new LoginResponse(
+                jwtUtil.generateToken(user.getEmail(), user.getRole().name()),
+                user.getEmail(), user.getName(), user.getRole().name());
     }
 
     // 🔓 LOGIN (PUBLIC)

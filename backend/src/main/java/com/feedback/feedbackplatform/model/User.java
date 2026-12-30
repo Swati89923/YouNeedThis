@@ -27,6 +27,17 @@ public class User {
     // 🔥 NEW FIELD (for profile avatar)
     private String avatarUrl;
 
+    // nullable so ddl-auto can add the column to an existing table
+    private Boolean blocked;
+
+    public boolean isBlocked() {
+        return Boolean.TRUE.equals(blocked);
+    }
+
+    public void setBlocked(boolean blocked) {
+        this.blocked = blocked;
+    }
+
     // ---------------- GETTERS & SETTERS ----------------
 
     public Long getId() {

@@ -6,9 +6,9 @@ import { AuthProvider } from "../auth/AuthContext";
 import { ToastProvider } from "../components/Toast";
 import App from "../App";
 
-function mount() {
+function mount(path = "/login") {
   return render(
-    <MemoryRouter initialEntries={["/"]}>
+    <MemoryRouter initialEntries={[path]}>
       <ToastProvider>
         <AuthProvider>
           <App />
@@ -24,9 +24,23 @@ function json(status: number, body: unknown) {
 
 afterEach(() => vi.unstubAllGlobals());
 
+describe("home page", () => {
+  it("shows open products to a visitor with a way to sign up", async () => {
+    vi.stubGlobal("fetch", (url: string) =>
+      url.endsWith("/products")
+        ? json(200, [{ id: 1, name: "Recipe Box", description: "d", category: "Mobile app", imageData: null, payPerReview: 200, slotsLeft: 2 }])
+        : json(200, { members: 3, products: 1, reviews: 0 }),
+    );
+    mount("/");
+
+    expect(await screen.findByRole("heading", { name: "Recipe Box" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /^sign up/i })).toHaveAttribute("href", "/signup");
+  });
+});
+
 describe("sign in", () => {
   it("sends signed-out visitors to the login page", () => {
-    mount();
+    mount("/dashboard");
     expect(screen.getByRole("heading", { name: /welcome back/i })).toBeInTheDocument();
   });
 
@@ -73,8 +87,8 @@ describe("sign in", () => {
     await waitFor(() =>
       expect(screen.getByRole("heading", { name: /hi, dana/i })).toBeInTheDocument(),
     );
-    expect(screen.getByRole("link", { name: /my projects/i })).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: /browse projects/i })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /my products/i })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /browse products/i })).not.toBeInTheDocument();
   });
 
   it("checks the password length when registering", async () => {
@@ -82,7 +96,7 @@ describe("sign in", () => {
     vi.stubGlobal("fetch", fetchMock);
     mount();
 
-    await userEvent.click(screen.getByRole("button", { name: /create an account/i }));
+    await userEvent.click(screen.getByRole("link", { name: /create an account/i }));
     await userEvent.type(screen.getByLabelText(/full name/i), "Riya Reviewer");
     await userEvent.type(screen.getByLabelText(/email/i), "riya@demo.dev");
     await userEvent.type(screen.getByLabelText(/password/i), "short");

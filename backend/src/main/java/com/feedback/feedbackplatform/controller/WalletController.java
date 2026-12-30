@@ -1,5 +1,9 @@
 package com.feedback.feedbackplatform.controller;
 
+import com.feedback.feedbackplatform.dto.WithdrawalDto;
+import com.feedback.feedbackplatform.model.Withdrawal;
+import com.feedback.feedbackplatform.repository.WithdrawalRepository;
+import java.util.List;
 import com.feedback.feedbackplatform.dto.WalletDto;
 import com.feedback.feedbackplatform.dto.WithdrawRequest;
 import com.feedback.feedbackplatform.model.User;
@@ -20,11 +24,15 @@ public class WalletController {
     private final UserService userService;
     private final NotificationService notificationService;
 
+    private final WithdrawalRepository withdrawals;
+
     public WalletController(
+            WithdrawalRepository withdrawals,
             WalletService walletService,
             UserService userService,
             NotificationService notificationService
     ) {
+        this.withdrawals = withdrawals;
         this.walletService = walletService;
         this.userService = userService;
         this.notificationService = notificationService;
@@ -36,7 +44,15 @@ public class WalletController {
                 userService.getByEmail(authentication.getName())).getBalance());
     }
 
-    /** Reviewer: withdraw part or all of the balance. The payout itself is simulated. */
+    @PreAuthorize("hasRole('REVIEWER')")
+    @GetMapping("/withdrawals")
+    public List<WithdrawalDto> myWithdrawals(Authentication authentication) {
+        User user = userService.getByEmail(authentication.getName());
+        return withdrawals.findByUserIdOrderByIdDesc(user.getId()).stream()
+                .map(WithdrawalDto::of).toList();
+    }
+
+    /** Reviewer: withdraw part or all of the balance. The super admin pays it out. */
     @PreAuthorize("hasRole('REVIEWER')")
     @PostMapping("/withdraw")
     @Transactional
@@ -46,6 +62,11 @@ public class WalletController {
     ) {
         User user = userService.getByEmail(authentication.getName());
         int balance = walletService.debit(user, request.amount()).getBalance();
+        Withdrawal withdrawal = new Withdrawal();
+        withdrawal.setUser(user);
+        withdrawal.setAmount(request.amount());
+        withdrawal.setUpiId(request.upiId());
+        withdrawals.save(withdrawal);
         notificationService.notify(user,
                 "Withdrawal of ₹" + request.amount() + " requested");
         return new WalletDto(balance);

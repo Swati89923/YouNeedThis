@@ -32,7 +32,7 @@ export default function WorkPage() {
       {todo.length > 0 && (
         <>
           <h2 className="section-title">To write ({todo.length})</h2>
-          <div className="grid">
+          <div className="cards">
             {todo.map((p) => (
               <ProjectCard
                 key={p.id}
@@ -54,7 +54,7 @@ export default function WorkPage() {
       {done.length > 0 && (
         <>
           <h2 className="section-title">Submitted ({done.length})</h2>
-          <div className="grid">
+          <div className="cards">
             {done.map((p) => (
               <ProjectCard
                 key={p.id}

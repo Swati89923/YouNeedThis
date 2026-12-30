@@ -64,6 +64,9 @@ public class UserService {
             throw new InvalidCredentialsException("Invalid email or password");
         }
 
+        if (user.isBlocked()) {
+            throw ApiException.forbidden("This account is blocked. Contact support.");
+        }
         return user;
     }
 

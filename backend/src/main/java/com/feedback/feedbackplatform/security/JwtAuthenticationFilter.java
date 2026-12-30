@@ -1,5 +1,7 @@
 package com.feedback.feedbackplatform.security;
 
+import com.feedback.feedbackplatform.model.User;
+import com.feedback.feedbackplatform.repository.UserRepository;
 import io.jsonwebtoken.Claims;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -19,8 +21,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtUtil jwtUtil;
 
-    public JwtAuthenticationFilter(JwtUtil jwtUtil) {
+    private final UserRepository users;
+
+    public JwtAuthenticationFilter(JwtUtil jwtUtil, UserRepository users) {
         this.jwtUtil = jwtUtil;
+        this.users = users;
     }
 
     @Override
@@ -41,6 +46,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             try {
                 Claims claims = jwtUtil.parse(authHeader.substring(7));
                 String role = claims.get("role", String.class);
+                // a blocked account loses access at once, not when its token expires
+                if (users.findByEmail(claims.getSubject()).map(User::isBlocked).orElse(true)) {
+                    filterChain.doFilter(request, response);
+                    return;
+                }
 
                 SecurityContextHolder.getContext().setAuthentication(
                         new UsernamePasswordAuthenticationToken(

@@ -8,6 +8,25 @@ public class CreateProjectRequest {
     private int reviewersNeeded;
     private int payPerReview;
 
+    private String category;
+    private String imageData;
+
+    public String getCategory() {
+        return category;
+    }
+
+    public void setCategory(String category) {
+        this.category = category;
+    }
+
+    public String getImageData() {
+        return imageData;
+    }
+
+    public void setImageData(String imageData) {
+        this.imageData = imageData;
+    }
+
     // 🔹 getters
     public String getProjectName() {
         return projectName;

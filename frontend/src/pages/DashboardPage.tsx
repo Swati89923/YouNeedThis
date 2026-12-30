@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { api } from "../api/endpoints";
+import { AdminOverview } from "./admin/AdminPages";
 import { useSession } from "../auth/AuthContext";
 import { ErrorState, PageHeader, Spinner, StatCard } from "../components/ui";
 import { useAsync } from "../hooks/useAsync";
@@ -8,6 +9,8 @@ import { formatMoney } from "../lib/format";
 export default function DashboardPage() {
   const session = useSession();
   const firstName = session.name.split(" ")[0];
+
+  if (session.role === "ADMIN") return <AdminOverview />;
 
   return (
     <>
@@ -51,7 +54,7 @@ function DeveloperDashboard() {
 
       <div className="cta-row">
         <Link className="btn btn-primary" to="/projects/new">
-          New project
+          Upload product
         </Link>
         <Link className="btn btn-secondary" to="/inbox">
           Open feedback inbox

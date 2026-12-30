@@ -144,12 +144,22 @@ npm install
 npm run dev
 ```
 
+To try Razorpay locally, put your test keys in `backend/.env` (it is git-ignored) and start the API from `backend/`:
+
+```properties
+RAZORPAY_KEY_ID=rzp_test_...
+RAZORPAY_KEY_SECRET=...
+```
+
+`/payments/mode` then answers `razorpay` and checkout opens Razorpay's test window. Without the file nothing changes: the app reads real environment variables as before, so hosted deploys are unaffected.
+
 Demo logins (dev profile only, recreated on every start):
 
 | Role | Email | Password |
 | --- | --- | --- |
 | Developer | `developer@demo.dev` | `Demo@1234` |
 | Reviewer | `reviewer@demo.dev` | `Demo@1234` |
+| Super admin | `admin@demo.dev` | `Demo@1234` |
 
 Swagger UI for the API: http://localhost:8080/swagger-ui.html
 
@@ -172,6 +182,10 @@ The same checks run in GitHub Actions on every pull request (`.github/workflows/
 | `JWT_SECRET` | prod | Signing secret, at least 32 characters |
 | `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | prod | PostgreSQL connection |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | prod, optional | Creates one admin account at startup (password at least 8 characters) |
+| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | to take payments | Razorpay dashboard, Settings, API keys |
+| `RAZORPAY_WEBHOOK_SECRET` | with payments | Secret of the webhook below |
+| `PAYMENTS_SIMULATE` | testing only | `true` funds projects without money. On by default only in `dev` |
+| `SUPABASE_URL`, `SUPABASE_ANON_KEY` | optional | Turns on Supabase sign-in |
 | `CORS_ALLOWED_ORIGINS` | prod | Comma separated frontend origins, for example `https://my-app.vercel.app`. Defaults to `*` |
 
 ### Frontend
@@ -179,6 +193,19 @@ The same checks run in GitHub Actions on every pull request (`.github/workflows/
 | Variable | Meaning |
 | --- | --- |
 | `VITE_API_URL` | Base URL of the API, no trailing slash. Defaults to `http://localhost:8080` |
+| `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` | Same Supabase project as the API. Empty means email and password only |
+
+## 💳 Set up Razorpay
+
+1. Create API keys (start with test mode) and set the two key variables on the API host.
+2. Add a webhook `https://YOUR-API/payments/webhook` for the `order.paid` event and set its secret as `RAZORPAY_WEBHOOK_SECRET`.
+3. Reviewer payouts are manual: the super admin pays the UPI ID and marks the request paid.
+
+## 🔐 Set up Google and email sign-in (Supabase)
+
+1. Create a Supabase project and copy its URL and anon key into the variables above.
+2. Authentication, Providers: enable Google. Keep "Confirm email" on.
+3. Authentication, URL configuration: add `https://YOUR-WEB-APP/auth/callback` and `https://YOUR-WEB-APP/reset-password` as redirect URLs.
 
 ## 🔌 API overview
 
@@ -200,8 +227,12 @@ All endpoints except sign up and login need `Authorization: Bearer <token>`.
 | `GET /api/v1/feedback/received`, `GET /api/v1/feedback/project/{id}` | developer | Feedback on my projects |
 | `POST /api/v1/feedback/{id}/approve`, `.../reject` | developer (owner) | Decide. Approve pays the reviewer from escrow |
 | `GET`, `POST /feedback-comments/{feedbackId}` | the two people involved | Conversation about a feedback |
-| `GET /wallet`, `POST /wallet/withdraw` | any, reviewer | Wallet balance, withdraw (payout is simulated) |
+| `GET /wallet`, `POST /wallet/withdraw` | any, reviewer | Wallet balance, withdraw (the super admin pays it out) |
 | `GET /api/v1/dashboard/developer`, `.../reviewer` | matching role | Dashboard numbers |
+| `POST /payments/order/{projectId}`, `POST /payments/verify` | developer (owner) | Razorpay checkout |
+| `POST /api/v1/auth/supabase` | anyone | Exchange a Supabase token |
+| `GET /api/v1/public/products`, `.../stats` | anyone | Home page data |
+| `/admin/**` | super admin | Users, products, reviews, payments, payouts |
 | `GET /notifications`, `POST /notifications/read-all` | any | Notifications |
 
 Errors look like `{"message": "...", "timestamp": "..."}` with a 400, 401, 403, 404 or 409 status.

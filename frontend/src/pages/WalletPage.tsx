@@ -10,6 +10,8 @@ export default function WalletPage() {
   const toast = useToast();
   const { data, loading, error, reload } = useAsync(() => api.reviewerStats());
   const [amount, setAmount] = useState("");
+  const [upiId, setUpiId] = useState("");
+  const history = useAsync(() => api.myWithdrawals());
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -23,9 +25,13 @@ export default function WalletPage() {
     if (data && value > data.walletBalance) {
       return setFormError("That is more than your balance.");
     }
+    if (!/^[\w.-]{2,}@[A-Za-z]\w+$/.test(upiId.trim())) {
+      return setFormError("Enter your UPI ID, like name@bank.");
+    }
     setBusy(true);
     try {
-      await api.withdraw(value);
+      await api.withdraw(value, upiId.trim());
+      history.reload();
       toast.success(`Withdrawal of ${formatMoney(value)} requested.`);
       setAmount("");
       reload();
@@ -62,6 +68,10 @@ export default function WalletPage() {
               />
               {formError && <small className="field-error" role="alert">{formError}</small>}
             </div>
+            <div className="field">
+              <label htmlFor="w-upi">UPI ID</label>
+              <input id="w-upi" placeholder="name@bank" value={upiId} onChange={(e) => setUpiId(e.target.value)} />
+            </div>
             <div className="form-actions">
               <button
                 type="button"
@@ -76,9 +86,25 @@ export default function WalletPage() {
               </button>
             </div>
           </form>
-          <p className="muted note">
-            Payouts are simulated for now. No money leaves the platform until a payment provider is connected.
-          </p>
+          <p className="muted note">The super admin sends your money to this UPI ID and marks it paid.</p>
+
+          {!!history.data?.length && (
+            <>
+              <h2 className="section-title">Withdrawals</h2>
+              <div className="stack">
+                {history.data.map((w) => (
+                  <div key={w.id} className="card foot-row">
+                    <span>
+                      {formatMoney(w.amount)} to {w.upiId}
+                    </span>
+                    <span className={`badge badge-${{ REQUESTED: "pending", PAID: "approved", REJECTED: "rejected" }[w.status]}`}>
+                      {{ REQUESTED: "Waiting", PAID: "Paid", REJECTED: "Returned to wallet" }[w.status]}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
         </>
       )}
     </>
