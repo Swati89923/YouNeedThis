@@ -27,6 +27,7 @@ class PlatformFeaturesTest {
 
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper json;
+    @Autowired com.feedback.feedbackplatform.repository.WalletRepository wallets;
 
     private record Account(String token, String email) {
     }
@@ -67,6 +68,18 @@ class PlatformFeaturesTest {
                 + "\",\"description\":\"d\",\"reviewersNeeded\":2,\"payPerReview\":100}", 201).get("id").asLong();
         send(post("/payments/deposit/" + id), owner, null, 201);
         return id;
+    }
+
+    // PostgreSQL rejects the insert a read-only dashboard would need; H2 lets it through, so check the row.
+    @Test
+    void readingTheReviewerDashboardWritesNothing() throws Exception {
+        String reviewer = register("REVIEWER").token();
+        long id = send(get("/users/me"), reviewer, null, 200).get("id").asLong();
+
+        JsonNode stats = send(get("/api/v1/dashboard/reviewer"), reviewer, null, 200);
+
+        assertEquals(0, stats.get("walletBalance").asInt());
+        assertTrue(wallets.findByUserId(id).isEmpty());
     }
 
     @Test
